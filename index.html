@@ -2,41 +2,127 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Guitar Practice · 吉他练习</title>
+<title>Guitar Practice · 吉他曲库</title>
 <style>
-:root{font:15px/1.6 system-ui,-apple-system,sans-serif;--ink:#244139;--muted:#577268;--bg:#eef4ef;--panel:#fff;--line:#cfddd3;--accent:#176c50}
+:root{font:15px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif;--bg:#f4f7f3;--panel:#fff;--ink:#203e35;--muted:#61746a;--line:#dce5dc;--accent:#176c50;--chip:#eaf3ed;--error:#a33e27}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
-main{max-width:1000px;margin:auto;padding:clamp(18px,4vw,40px)}
-h1{font-size:clamp(26px,4vw,40px);margin:0 0 5px}header p,.hint{color:var(--muted);margin:0;font-size:14px}
-section{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-button,.pick,a.open{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 13px;cursor:pointer;text-decoration:none}
-.pick{display:inline-block;background:var(--accent);color:white;border:0;font-weight:650}input{position:absolute;width:1px;height:1px;opacity:0}.pick:focus-within{outline:3px solid #aaa}
-ul{padding:0;list-style:none}li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
-li:last-child{border-bottom:0}.file{flex:1;min-width:180px;overflow-wrap:anywhere;font-weight:600}
-#viewer{display:none;padding:0;overflow:hidden}#viewer.active{display:block}#bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
-#label{overflow-wrap:anywhere}iframe{display:block;width:100%;height:77vh;min-height:400px;border:0;background:white;border-top:1px solid var(--line)}
-@media(prefers-color-scheme:dark){:root{--ink:#dcebe1;--muted:#adc7b5;--bg:#17251f;--panel:#21332a;--line:#456052;--accent:#287950}}
+main{max-width:960px;margin:0 auto;padding:clamp(18px,5vw,48px)}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap}
+h1{font-size:clamp(29px,5vw,42px);letter-spacing:-.035em;line-height:1.25;margin:0 0 8px}
+p{margin:0}header p,.hint,.meta{color:var(--muted);font-size:13px}
+button,.pick,a.action{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;text-decoration:none}
+button:hover,a.action:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid #79ad92;outline-offset:2px}
+.pick{background:var(--accent);color:#fff;border:0;font-weight:650;position:relative;overflow:hidden;padding:10px 16px}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.panel{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(13px,3vw,22px)}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#search{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 12px;border-radius:9px;min-width:160px;width:min(100%,310px)}
+#count{color:var(--muted);font-size:13px}
+#list{list-style:none;margin:12px 0 0;padding:0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 0}
+.song{flex:1;min-width:min(100%,220px);display:flex;align-items:center;gap:12px;background:transparent;border:0;color:var(--ink);text-align:left;padding:6px;border-radius:8px;justify-content:flex-start;text-decoration:none}
+.song:hover{background:var(--chip)}.note{background:var(--chip);color:var(--accent);width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:21px}.name{font-weight:650;font-size:16px;overflow-wrap:anywhere;display:block}.meta{display:block;overflow-wrap:anywhere}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.actions button,.actions a{font-size:12px;padding:6px 9px}
+#empty{padding:32px 8px;text-align:center;color:var(--muted)}#empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:5px}
+#notice{margin:12px 0 0;font-size:13px;color:var(--muted);min-height:18px}#notice.error{color:var(--error)}
+footer{margin:16px 0;color:var(--muted);font-size:12px}
+#viewer[hidden],[hidden]{display:none!important}#viewer{position:fixed;inset:0;background:var(--panel);display:flex;flex-direction:column;z-index:1}
+#bar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#title{flex:1;min-width:100px;font-weight:650;font-size:13px;overflow-wrap:anywhere}
+iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}body.viewing{overflow:hidden}
+@media(max-width:540px){.actions{padding-left:58px}.song{min-width:100%}.pick{width:100%}#bar{gap:6px}#bar button,#bar a{font-size:12px;padding:6px 8px}}
+@media(prefers-color-scheme:dark){:root{--bg:#17251f;--panel:#21332a;--ink:#dcebe1;--muted:#adc7b5;--line:#40594b;--accent:#288361;--chip:#2b4335;--error:#ffab94}}
 </style>
 </head>
 <body><main>
-<header><h1>吉他练习</h1><p>在本机打开、管理和练习已有的交互 HTML 吉他谱。</p></header>
-<section><label class="pick">选择 HTML 谱面<input id="files" type="file" accept=".html,.htm,text/html" multiple></label>
-<p class="hint" style="margin-top:10px">支持一次选择多个文件。读取在当前浏览器内完成，不上传到服务器。请只打开来源可信的谱面。</p>
-<ul id="list" aria-live="polite"></ul><p class="hint" id="empty">尚未选择文件。</p></section>
-<section id="viewer"><div id="bar"><strong id="label"></strong><button id="close">关闭预览</button></div><iframe id="frame" title="谱面预览" sandbox="allow-scripts allow-downloads allow-modals" allow="autoplay"></iframe></section>
+<header><div><h1>我的吉他曲库</h1><p>导入已有的交互 HTML 谱面，点击曲名开始练习。</p></div>
+<label class="pick">＋ 添加谱面<input id="files" type="file" accept=".html,.htm,text/html" multiple aria-label="添加 HTML 谱面"></label></header>
+<section class="panel">
+<div class="tools"><input type="search" id="search" placeholder="搜索曲名或版本" aria-label="搜索曲目"><span id="count">正在读取曲库…</span></div>
+<ul id="list"></ul>
+<div id="empty" hidden><strong>曲库里还没有谱面</strong>首次使用时添加本机的 HTML 文件即可。</div>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<footer>谱面保存在当前浏览器中，不会上传。关闭网页、重新打开仍可使用；换设备或清除网站数据后需重新导入。请只打开可信的 HTML 谱面。</footer>
 </main>
+<section id="viewer" hidden aria-label="谱面播放器"><div id="bar"><button id="back">← 返回曲库</button><span id="title"></span><button id="copy">复制本机直达链接</button><a id="save" class="action">保存原文件</a></div><iframe id="frame" title="交互吉他谱" sandbox="allow-scripts allow-downloads allow-modals" allow="autoplay"></iframe></section>
 <script>
-const el=id=>document.getElementById(id),entries=new Map();
-function view(item){el('label').textContent=item.file.name;el('frame').src=item.url;el('viewer').classList.add('active');el('viewer').scrollIntoView({behavior:'smooth'});}
-function closeView(){el('frame').src='about:blank';el('viewer').classList.remove('active');el('label').textContent='';}
-function render(){const list=el('list');list.replaceChildren();el('empty').hidden=entries.size>0;
-for(const [key,item] of entries){const li=document.createElement('li'),title=document.createElement('div');title.className='file';title.textContent=item.file.name;li.append(title);
-const preview=document.createElement('button');preview.textContent='预览';preview.onclick=()=>view(item);li.append(preview);
-const open=document.createElement('a');open.className='open';open.href=item.url;open.download=item.file.name;open.textContent='保存副本';li.append(open);
-const remove=document.createElement('button');remove.textContent='移除';remove.onclick=()=>{if(el('frame').src===item.url)closeView();URL.revokeObjectURL(item.url);entries.delete(key);render()};li.append(remove);list.append(li);}}
-el('files').onchange=e=>{for(const file of e.target.files){if(!/\.html?$/i.test(file.name))continue;const key=file.name+'|'+file.size+'|'+file.lastModified;if(!entries.has(key))entries.set(key,{file,url:URL.createObjectURL(file)});}e.target.value='';render();};
-el('close').onclick=closeView;window.addEventListener('pagehide',()=>{for(const item of entries.values())URL.revokeObjectURL(item.url);});
-</script>
-</body></html>
+'use strict';
+const $=id=>document.getElementById(id), songs=new Map(), DB='guitar-practice-local-v1', STORE='scores';
+let db=null,current=null,currentURL=null,busy=false,loadToken=0;
+function msg(s,err=false){$('notice').textContent=s;$('notice').classList.toggle('error',err)}
+function openDB(){return new Promise((resolve,reject)=>{
+ if(!window.indexedDB){reject(Error('浏览器未提供本地数据库'));return;}
+ const req=indexedDB.open(DB,1);
+ req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id'})};
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('请关闭其他旧版曲库标签页'));
+})}
+function transact(mode,fn){return new Promise((resolve,reject)=>{
+ const tx=db.transaction(STORE,mode),req=fn(tx.objectStore(STORE));let value;
+ req.onsuccess=()=>value=req.result;tx.oncomplete=()=>resolve(value);tx.onabort=tx.onerror=()=>reject(tx.error||req.error||Error('存储操作失败'));
+})}
+function pretty(n){return n.replace(/\.html?$/i,'').replace(/_/g,' ')}
+function bytes(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function render(){
+ const query=$('search').value.trim().toLowerCase();const list=$('list');list.replaceChildren();
+ const filtered=[...songs.values()].filter(s=>(s.name+' '+s.title).toLowerCase().includes(query)).sort((a,b)=>b.updated-a.updated);
+ $('count').textContent=query?filtered.length+' / '+songs.size+' 首':songs.size+' 首曲目';
+ $('empty').hidden=filtered.length!==0;$('empty').replaceChildren();
+ if(!filtered.length){let h=document.createElement('strong');h.textContent=songs.size?'没有匹配的曲目':'曲库里还没有谱面';$('empty').append(h,songs.size?'试试其他关键词。':'首次使用时添加本机的 HTML 文件即可。')}
+ for(const item of filtered){
+  let row=document.createElement('li');row.className='row';
+  let a=document.createElement('a');a.href='#score='+encodeURIComponent(item.id);a.className='song';
+  let icon=document.createElement('span');icon.className='note';icon.textContent='♫';icon.setAttribute('aria-hidden','true');
+  let block=document.createElement('span'),name=document.createElement('strong'),meta=document.createElement('span');
+  name.className='name';name.textContent=item.title;meta.className='meta';meta.textContent=bytes(item.size)+' · '+(item.persisted?'本地已保存':'临时导入');
+  block.append(name,meta);a.append(icon,block);row.append(a);
+  let actions=document.createElement('div');actions.className='actions';
+  for(const [label,fn] of [['改名',()=>rename(item)],['保存副本',()=>saveCopy(item)],['移除',()=>remove(item)]]){
+    const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b);
+  }
+  row.append(actions);list.append(row)
+ }
+}
+async function persist(item){
+ if(!db)return false;
+ const record={...item,persisted:true};try{await transact('readwrite',store=>store.put(record));return true}catch(e){msg('未能持久保存这份谱面。它仍可在当前会话打开。'+(e?.name==='QuotaExceededError'?' 浏览器存储空间不足。':''),true);return false}
+}
+async function add(files){
+ if(busy)return;busy=true;$('files').disabled=true;let total=0,temporary=0;
+ try{
+  for(const file of files){
+   if(!/\.html?$/i.test(file.name))continue;
+   const duplicate=[...songs.values()].find(s=>s.name===file.name&&s.size===file.size&&s.lastModified===file.lastModified);
+   if(duplicate)continue;
+   msg('正在保存 '+file.name+'…');
+   const item={id:crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2),name:file.name,title:pretty(file.name),size:file.size,lastModified:file.lastModified,updated:Date.now(),blob:file.slice(0,file.size,'text/html'),persisted:false};
+   item.persisted=await persist(item);if(!item.persisted)temporary++;songs.set(item.id,item);total++;render();
+  }
+  msg(total?(temporary?'添加 '+total+' 份，'+temporary+' 份仅本次会话可用。':'已保存 '+total+' 份谱面，下次可直接打开。'):'没有新的 HTML 谱面。',temporary>0);
+ }finally{busy=false;$('files').disabled=false;$('files').value=''}
+}
+async function rename(item){const title=prompt('修改显示名称',item.title);if(title===null||!title.trim()||title.trim()===item.title)return;const next={...item,title:title.trim(),updated:Date.now()};next.persisted=await persist(next);songs.set(next.id,next);render()}
+function saveCopy(item){const url=URL.createObjectURL(item.blob),a=document.createElement('a');a.href=url;a.download=item.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+async function remove(item){
+ if(!confirm('从本浏览器曲库移除「'+item.title+'」？不会删除原始文件。'))return;
+ try{if(db)await transact('readwrite',s=>s.delete(item.id));songs.delete(item.id);render();msg('已移除。')}catch(e){msg('移除失败，请重试。',true)}
+}
+function release(){if(currentURL){URL.revokeObjectURL(currentURL);currentURL=null}}
+function closeViewer(){$('frame').src='about:blank';release();current=null;$('viewer').hidden=true;document.body.classList.remove('viewing')}
+function route(){
+ const match=/^#score=([^&]+)/.exec(location.hash);
+ if(!match){closeViewer();return}
+ let id;try{id=decodeURIComponent(match[1])}catch{closeViewer();return}
+ const item=songs.get(id);
+ if(!item){closeViewer();msg('当前浏览器尚未保存此链接对应的谱面，请先导入本机文件。',true);return}
+ if(current===id&&!$('viewer').hidden)return;
+ closeViewer();current=id;currentURL=URL.createObjectURL(item.blob);
+ $('title').textContent=item.title;$('frame').src=currentURL;$('save').href=currentURL;$('save').download=item.name;$('viewer').hidden=false;document.body.classList.add('viewing')
+}
+$('back').onclick=()=>{location.hash=''};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='已复制';setTimeout(()=>$('copy').textContent='复制本机直达链接',1200)}catch{prompt('复制此链接（仅已导入的本浏览器可用）',location.href)}};
+$('files').disabled=true;$('files').onchange=e=>add([...e.target.files]);$('search').oninput=render;
+window.addEventListener('hashchange',route);
+(async()=>{try{db=await openDB();const data=await transact('readonly',s=>s.getAll());for(const record of data)songs.set(record.id,record)}catch(e){msg('当前浏览器无法使用持久存储。可以临时导入并练习，关闭页面后需重新导入。',true)}
+ $('files').disabled=false;render();route();
+})();
+</script></body></html>
