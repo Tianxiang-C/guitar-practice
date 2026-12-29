@@ -1,0 +1,13 @@
+# Personal scores, their audio and any derived musical data stay local.
+private-scores/
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+*.mid
+*.midi
+*.musicxml
+*.gp
+*.gpx
+.DS_Store

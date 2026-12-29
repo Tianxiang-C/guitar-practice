@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Guitar Practice · 吉他练习</title>
+<style>
+:root{font:15px/1.6 system-ui,-apple-system,sans-serif;--ink:#244139;--muted:#577268;--bg:#eef4ef;--panel:#fff;--line:#cfddd3;--accent:#176c50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:auto;padding:clamp(18px,4vw,40px)}
+h1{font-size:clamp(26px,4vw,40px);margin:0 0 5px}header p,.hint{color:var(--muted);margin:0;font-size:14px}
+section{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+button,.pick,a.open{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 13px;cursor:pointer;text-decoration:none}
+.pick{display:inline-block;background:var(--accent);color:white;border:0;font-weight:650}input{position:absolute;width:1px;height:1px;opacity:0}.pick:focus-within{outline:3px solid #aaa}
+ul{padding:0;list-style:none}li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}.file{flex:1;min-width:180px;overflow-wrap:anywhere;font-weight:600}
+#viewer{display:none;padding:0;overflow:hidden}#viewer.active{display:block}#bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+#label{overflow-wrap:anywhere}iframe{display:block;width:100%;height:77vh;min-height:400px;border:0;background:white;border-top:1px solid var(--line)}
+@media(prefers-color-scheme:dark){:root{--ink:#dcebe1;--muted:#adc7b5;--bg:#17251f;--panel:#21332a;--line:#456052;--accent:#287950}}
+</style>
+</head>
+<body><main>
+<header><h1>吉他练习</h1><p>在本机打开、管理和练习已有的交互 HTML 吉他谱。</p></header>
+<section><label class="pick">选择 HTML 谱面<input id="files" type="file" accept=".html,.htm,text/html" multiple></label>
+<p class="hint" style="margin-top:10px">支持一次选择多个文件。读取在当前浏览器内完成，不上传到服务器。请只打开来源可信的谱面。</p>
+<ul id="list" aria-live="polite"></ul><p class="hint" id="empty">尚未选择文件。</p></section>
+<section id="viewer"><div id="bar"><strong id="label"></strong><button id="close">关闭预览</button></div><iframe id="frame" title="谱面预览" sandbox="allow-scripts allow-downloads allow-modals" allow="autoplay"></iframe></section>
+</main>
+<script>
+const el=id=>document.getElementById(id),entries=new Map();
+function view(item){el('label').textContent=item.file.name;el('frame').src=item.url;el('viewer').classList.add('active');el('viewer').scrollIntoView({behavior:'smooth'});}
+function closeView(){el('frame').src='about:blank';el('viewer').classList.remove('active');el('label').textContent='';}
+function render(){const list=el('list');list.replaceChildren();el('empty').hidden=entries.size>0;
+for(const [key,item] of entries){const li=document.createElement('li'),title=document.createElement('div');title.className='file';title.textContent=item.file.name;li.append(title);
+const preview=document.createElement('button');preview.textContent='预览';preview.onclick=()=>view(item);li.append(preview);
+const open=document.createElement('a');open.className='open';open.href=item.url;open.download=item.file.name;open.textContent='保存副本';li.append(open);
+const remove=document.createElement('button');remove.textContent='移除';remove.onclick=()=>{if(el('frame').src===item.url)closeView();URL.revokeObjectURL(item.url);entries.delete(key);render()};li.append(remove);list.append(li);}}
+el('files').onchange=e=>{for(const file of e.target.files){if(!/\.html?$/i.test(file.name))continue;const key=file.name+'|'+file.size+'|'+file.lastModified;if(!entries.has(key))entries.set(key,{file,url:URL.createObjectURL(file)});}e.target.value='';render();};
+el('close').onclick=closeView;window.addEventListener('pagehide',()=>{for(const item of entries.values())URL.revokeObjectURL(item.url);});
+</script>
+</body></html>
